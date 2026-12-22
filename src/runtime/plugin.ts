@@ -17,6 +17,6 @@ export default defineNuxtPlugin((nuxtApp) => {
   )
 
   useHead({
-    script: [{ children: () => getBridgingScript() }],
+    script: [{ innerHTML: () => getBridgingScript() }],
   })
 })
