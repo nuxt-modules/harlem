@@ -17,6 +17,8 @@ export default defineNuxtPlugin((nuxtApp) => {
   )
 
   useHead({
-    script: [{ innerHTML: () => getBridgingScript() }],
+    script: [{
+      innerHTML: () => getBridgingScript(state => JSON.stringify(state).replace(/</g, '\\u003C')),
+    }],
   })
 })

@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url'
 import { $fetch, createPage, setup, url } from '@nuxt/test-utils'
 import { describe, expect, it } from 'vitest'
+import { strings } from '../fixtures/strings'
 
 const playground = fileURLToPath(new URL('../../playground', import.meta.url))
 
@@ -8,6 +9,9 @@ await setup({
   rootDir: playground,
   server: true,
   browser: true,
+  nuxtConfig: {
+    plugins: [fileURLToPath(new URL('../fixtures/escaping.ts', import.meta.url))],
+  },
 })
 
 describe('module', () => {
@@ -33,6 +37,19 @@ describe('module', () => {
       await expect.poll(() => page.locator('h1').textContent()).toBe('Hello Jane Doe')
       expect(errors).toEqual([])
     } finally {
+      await page.close()
+    }
+  }, 50000)
+
+  it('should pass strings containing html and escape sequences to the client unchanged', async () => {
+    const page = await createPage()
+
+    try {
+      await page.goto(url('/'))
+      const record = await page.waitForFunction(() => (window as Window & { __escapingRecord?: string }).__escapingRecord, undefined, { timeout: 10000 })
+      expect(JSON.parse(await record.jsonValue() as string)).toEqual(Object.fromEntries(strings.map(value => [value, value])))
+    }
+    finally {
       await page.close()
     }
   }, 50000)
